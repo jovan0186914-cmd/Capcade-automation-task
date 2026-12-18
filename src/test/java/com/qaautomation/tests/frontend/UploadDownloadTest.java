@@ -3,6 +3,7 @@ package com.qaautomation.tests.frontend;
 import com.qaautomation.pages.UploadDownloadPage;
 import com.qaautomation.tests.BaseTest;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
@@ -16,20 +17,34 @@ import static org.testng.Assert.assertTrue;
 
 public class UploadDownloadTest extends BaseTest {
 
-    private static final Path UPLOAD_FILE =
-            Paths.get("src", "test", "resources", "files", "sample-upload.txt").toAbsolutePath();
+    private static final Path UPLOAD_FILES_DIRECTORY =
+            Paths.get("src", "test", "resources", "files").toAbsolutePath();
     private static final Path DOWNLOAD_FILE =
             Paths.get("target", "downloads", "sampleFile.jpeg").toAbsolutePath();
     private static final Path PARTIAL_DOWNLOAD_FILE =
             DOWNLOAD_FILE.resolveSibling(DOWNLOAD_FILE.getFileName() + ".crdownload");
 
-    @Test
-    public void shouldUploadFileAndDisplayItsPath() {
+    @DataProvider(name = "uploadFiles")
+    public Object[][] uploadFiles() {
+        return new Object[][]{
+                {"sample-upload.txt"},
+                {"sample-upload.pdf"},
+                {"sample-upload.png"}
+        };
+    }
+
+    @Test(dataProvider = "uploadFiles")
+    public void shouldUploadFileAndDisplayItsPath(String fileName) {
+        Path uploadFile = UPLOAD_FILES_DIRECTORY.resolve(fileName);
+        assertTrue(Files.isRegularFile(uploadFile), "Upload fixture does not exist: " + uploadFile);
+
         UploadDownloadPage page = new UploadDownloadPage(driver);
         page.open();
-        page.upload(UPLOAD_FILE);
+        page.upload(uploadFile);
 
-        assertTrue(page.getUploadedFilePath().endsWith(UPLOAD_FILE.getFileName().toString()));
+        assertTrue(
+                page.getUploadedFilePath().endsWith(uploadFile.getFileName().toString()),
+                "Displayed path should end with the selected filename and extension");
     }
 
     @Test
