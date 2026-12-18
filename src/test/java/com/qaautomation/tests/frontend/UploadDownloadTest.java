@@ -1,0 +1,54 @@
+package com.qaautomation.tests.frontend;
+
+import com.qaautomation.pages.UploadDownloadPage;
+import com.qaautomation.tests.BaseTest;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.annotations.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Duration;
+
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
+
+public class UploadDownloadTest extends BaseTest {
+
+    private static final Path UPLOAD_FILE =
+            Paths.get("src", "test", "resources", "files", "sample-upload.txt").toAbsolutePath();
+    private static final Path DOWNLOAD_FILE =
+            Paths.get("target", "downloads", "sampleFile.jpeg").toAbsolutePath();
+    private static final Path PARTIAL_DOWNLOAD_FILE =
+            DOWNLOAD_FILE.resolveSibling(DOWNLOAD_FILE.getFileName() + ".crdownload");
+
+    @Test
+    public void shouldUploadFileAndDisplayItsPath() {
+        UploadDownloadPage page = new UploadDownloadPage(driver);
+        page.open();
+        page.upload(UPLOAD_FILE);
+
+        assertTrue(page.getUploadedFilePath().endsWith(UPLOAD_FILE.getFileName().toString()));
+    }
+
+    @Test
+    public void shouldDownloadValidJpegFile() throws IOException {
+        Files.createDirectories(DOWNLOAD_FILE.getParent());
+        Files.deleteIfExists(DOWNLOAD_FILE);
+        Files.deleteIfExists(PARTIAL_DOWNLOAD_FILE);
+
+        UploadDownloadPage page = new UploadDownloadPage(driver);
+        page.open();
+        page.downloadSampleFile();
+
+        new WebDriverWait(driver, Duration.ofSeconds(30))
+                .until(ignored -> Files.exists(DOWNLOAD_FILE) && !Files.exists(PARTIAL_DOWNLOAD_FILE));
+
+        byte[] content = Files.readAllBytes(DOWNLOAD_FILE);
+        assertTrue(content.length > 3);
+        assertEquals(content[0] & 0xFF, 0xFF);
+        assertEquals(content[1] & 0xFF, 0xD8);
+        assertEquals(content[2] & 0xFF, 0xFF);
+    }
+}
