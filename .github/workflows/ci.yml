@@ -32,12 +32,19 @@ jobs:
       - name: Run frontend tests
         run: mvn --batch-mode -Pfrontend-tests test -Dheadless=true -Dbrowser=${{ matrix.browser }}
 
+      - name: Generate frontend Allure report
+        if: always()
+        run: mvn --batch-mode allure:report
+
       - name: Upload frontend reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports-${{ matrix.browser }}
-          path: target/surefire-reports/
+          name: frontend-reports-${{ matrix.browser }}
+          path: |
+            target/surefire-reports/
+            target/allure-results/
+            target/site/allure-maven-plugin/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -57,11 +64,18 @@ jobs:
       - name: Run backend tests
         run: mvn --batch-mode -Pbackend-tests test
 
+      - name: Generate backend Allure report
+        if: always()
+        run: mvn --batch-mode allure:report
+
       - name: Upload backend reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports-backend
-          path: target/surefire-reports/
+          name: backend-reports
+          path: |
+            target/surefire-reports/
+            target/allure-results/
+            target/site/allure-maven-plugin/
           if-no-files-found: ignore
           retention-days: 7

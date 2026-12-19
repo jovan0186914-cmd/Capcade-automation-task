@@ -2,12 +2,15 @@ package com.qaautomation.tests.frontend;
 
 import com.qaautomation.models.WebTableRecord;
 import com.qaautomation.pages.WebTablesPage;
+import com.qaautomation.tests.AllureScreenshotListener;
 import com.qaautomation.tests.BaseTest;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
+@Listeners(AllureScreenshotListener.class)
 public class WebTablesTest extends BaseTest {
 
     @Test
