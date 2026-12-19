@@ -66,6 +66,9 @@ public final class DriverFactory {
         }
         options.addPreference("browser.download.folderList", 2);
         options.addPreference("browser.download.dir", DOWNLOAD_DIRECTORY.toString());
+        options.addPreference("browser.download.useDownloadDir", true);
+        options.addPreference("browser.download.manager.showWhenStarting", false);
+        options.addPreference("browser.download.always_ask_before_handling_new_types", false);
         options.addPreference("browser.helperApps.neverAsk.saveToDisk", "image/jpeg,application/octet-stream");
         options.addPreference("pdfjs.disabled", true);
         return new FirefoxDriver(options);

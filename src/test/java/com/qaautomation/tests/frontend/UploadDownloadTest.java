@@ -7,6 +7,7 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -61,12 +62,22 @@ public class UploadDownloadTest extends BaseTest {
         page.downloadSampleFile();
 
         new WebDriverWait(driver, Duration.ofSeconds(30))
-                .until(ignored -> Files.exists(DOWNLOAD_FILE)
-                        && !Files.exists(CHROMIUM_PARTIAL_DOWNLOAD_FILE)
-                        && !Files.exists(FIREFOX_PARTIAL_DOWNLOAD_FILE));
+                .until(ignored -> {
+                    if (!Files.exists(DOWNLOAD_FILE)
+                            || Files.exists(CHROMIUM_PARTIAL_DOWNLOAD_FILE)
+                            || Files.exists(FIREFOX_PARTIAL_DOWNLOAD_FILE)) {
+                        return false;
+                    }
+                    try {
+                        return Files.size(DOWNLOAD_FILE) > 3;
+                    } catch (IOException exception) {
+                        throw new UncheckedIOException(
+                                "Could not check the downloaded file: " + DOWNLOAD_FILE, exception);
+                    }
+                });
 
         byte[] content = Files.readAllBytes(DOWNLOAD_FILE);
-        assertTrue(content.length > 3);
+        assertTrue(content.length > 3, "Downloaded JPEG should contain data");
         assertEquals(content[0] & 0xFF, 0xFF);
         assertEquals(content[1] & 0xFF, 0xD8);
         assertEquals(content[2] & 0xFF, 0xFF);
