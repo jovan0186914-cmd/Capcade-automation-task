@@ -53,6 +53,10 @@ Frontend tests can also run headlessly:
 mvn -Pfrontend-tests test -Dheadless=true
 ```
 
+## Continuous integration
+
+GitHub Actions runs the complete test suite in headless mode on pull requests targeting `main` and on pushes to `main`. Surefire reports are uploaded as a workflow artifact, including when tests fail.
+
 The API base URL defaults to `https://demoqa.com`. To override it:
 
 ```cmd
