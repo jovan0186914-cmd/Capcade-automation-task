@@ -21,8 +21,10 @@ public class UploadDownloadTest extends BaseTest {
             Paths.get("src", "test", "resources", "files").toAbsolutePath();
     private static final Path DOWNLOAD_FILE =
             Paths.get("target", "downloads", "sampleFile.jpeg").toAbsolutePath();
-    private static final Path PARTIAL_DOWNLOAD_FILE =
+    private static final Path CHROMIUM_PARTIAL_DOWNLOAD_FILE =
             DOWNLOAD_FILE.resolveSibling(DOWNLOAD_FILE.getFileName() + ".crdownload");
+    private static final Path FIREFOX_PARTIAL_DOWNLOAD_FILE =
+            DOWNLOAD_FILE.resolveSibling(DOWNLOAD_FILE.getFileName() + ".part");
 
     @DataProvider(name = "uploadFiles")
     public Object[][] uploadFiles() {
@@ -51,14 +53,17 @@ public class UploadDownloadTest extends BaseTest {
     public void shouldDownloadValidJpegFile() throws IOException {
         Files.createDirectories(DOWNLOAD_FILE.getParent());
         Files.deleteIfExists(DOWNLOAD_FILE);
-        Files.deleteIfExists(PARTIAL_DOWNLOAD_FILE);
+        Files.deleteIfExists(CHROMIUM_PARTIAL_DOWNLOAD_FILE);
+        Files.deleteIfExists(FIREFOX_PARTIAL_DOWNLOAD_FILE);
 
         UploadDownloadPage page = new UploadDownloadPage(driver);
         page.open();
         page.downloadSampleFile();
 
         new WebDriverWait(driver, Duration.ofSeconds(30))
-                .until(ignored -> Files.exists(DOWNLOAD_FILE) && !Files.exists(PARTIAL_DOWNLOAD_FILE));
+                .until(ignored -> Files.exists(DOWNLOAD_FILE)
+                        && !Files.exists(CHROMIUM_PARTIAL_DOWNLOAD_FILE)
+                        && !Files.exists(FIREFOX_PARTIAL_DOWNLOAD_FILE));
 
         byte[] content = Files.readAllBytes(DOWNLOAD_FILE);
         assertTrue(content.length > 3);
