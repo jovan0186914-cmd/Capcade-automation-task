@@ -1,9 +1,11 @@
 package com.qaautomation.tests.frontend;
 
 import com.qaautomation.pages.UploadDownloadPage;
+import com.qaautomation.tests.AllureScreenshotListener;
 import com.qaautomation.tests.BaseTest;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.DataProvider;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
@@ -16,6 +18,7 @@ import java.time.Duration;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
+@Listeners(AllureScreenshotListener.class)
 public class UploadDownloadTest extends BaseTest {
 
     private static final Path UPLOAD_FILES_DIRECTORY =

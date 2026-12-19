@@ -62,6 +62,16 @@ Frontend tests can also run headlessly:
 mvn -Pfrontend-tests test -Dheadless=true
 ```
 
+## Allure reports
+
+Test results are written to `target/allure-results`. After running tests, generate the interactive HTML report:
+
+```cmd
+mvn allure:report
+```
+
+Open `target\site\allure-maven-plugin\index.html` in a browser. Failed frontend tests include a screenshot attachment when the browser supports screenshots. GitHub Actions uploads the Surefire reports, Allure results, and generated HTML report as artifacts.
+
 ## Continuous integration
 
 GitHub Actions runs frontend tests headlessly in Chrome and Firefox, and runs backend tests once on pull requests targeting `main` and on pushes to `main`. Surefire reports are uploaded as separate workflow artifacts, including when tests fail.
