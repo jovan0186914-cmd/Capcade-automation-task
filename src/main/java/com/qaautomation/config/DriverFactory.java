@@ -4,8 +4,6 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.chromium.ChromiumOptions;
-import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 
@@ -33,9 +31,8 @@ public final class DriverFactory {
         WebDriver driver = switch (System.getProperty(BROWSER_PROPERTY, "chrome").toLowerCase(Locale.ROOT)) {
             case "chrome" -> createChromeDriver();
             case "firefox" -> createFirefoxDriver();
-            case "edge" -> createEdgeDriver();
             default -> throw new IllegalArgumentException(
-                    "Unsupported browser. Set -D" + BROWSER_PROPERTY + " to chrome, firefox, or edge.");
+                    "Unsupported browser. Set -D" + BROWSER_PROPERTY + " to chrome or firefox.");
         };
         if (!Boolean.getBoolean("headless")) {
             driver.manage().window().maximize();
@@ -46,17 +43,8 @@ public final class DriverFactory {
 
     private static WebDriver createChromeDriver() {
         ChromeOptions options = new ChromeOptions();
-        configureChromiumOptions(options, "--headless=new");
+        configureChromiumOptions(options);
         return new ChromeDriver(options);
-    }
-
-    private static WebDriver createEdgeDriver() {
-        EdgeOptions options = new EdgeOptions();
-        configureChromiumOptions(options, "--headless");
-        if (Boolean.getBoolean("headless")) {
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        return new EdgeDriver(options);
     }
 
     private static WebDriver createFirefoxDriver() {
@@ -74,9 +62,9 @@ public final class DriverFactory {
         return new FirefoxDriver(options);
     }
 
-    private static void configureChromiumOptions(ChromiumOptions<?> options, String headlessArgument) {
+    private static void configureChromiumOptions(ChromiumOptions<?> options) {
         if (Boolean.getBoolean("headless")) {
-            options.addArguments(headlessArgument, "--window-size=1920,1080");
+            options.addArguments("--headless=new", "--window-size=1920,1080");
         }
         options.setExperimentalOption("prefs", Map.of(
                 "download.default_directory", DOWNLOAD_DIRECTORY.toString(),

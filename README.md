@@ -13,7 +13,7 @@ Test automation for the DemoQA application, covering frontend workflows and the 
 ## Prerequisites
 
 - JDK 27 and Maven installed and available on `PATH`
-- The browser you want to test installed: Chrome, Firefox, or Edge
+- The browser you want to test installed: Chrome or Firefox
 - Network access to `https://demoqa.com` for the tests
 
 On Windows Command Prompt, if `JAVA_HOME` is not configured, set it to your JDK installation directory:
@@ -40,7 +40,6 @@ Select a browser with the `browser` system property:
 ```cmd
 mvn -Pfrontend-tests test -Dbrowser=chrome
 mvn -Pfrontend-tests test -Dbrowser=firefox
-mvn -Pfrontend-tests test -Dbrowser=edge
 ```
 
 Chrome is the default when `browser` is not specified. To run a selected browser headlessly, add `-Dheadless=true`.
@@ -65,7 +64,7 @@ mvn -Pfrontend-tests test -Dheadless=true
 
 ## Continuous integration
 
-GitHub Actions runs frontend tests headlessly in Chrome, Firefox, and Edge, and runs backend tests once on pull requests targeting `main` and on pushes to `main`. Surefire reports are uploaded as separate workflow artifacts, including when tests fail.
+GitHub Actions runs frontend tests headlessly in Chrome and Firefox, and runs backend tests once on pull requests targeting `main` and on pushes to `main`. Surefire reports are uploaded as separate workflow artifacts, including when tests fail.
 
 The API base URL defaults to `https://demoqa.com`. To override it:
 
