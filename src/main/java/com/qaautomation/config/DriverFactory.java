@@ -46,13 +46,16 @@ public final class DriverFactory {
 
     private static WebDriver createChromeDriver() {
         ChromeOptions options = new ChromeOptions();
-        configureChromiumOptions(options);
+        configureChromiumOptions(options, "--headless=new");
         return new ChromeDriver(options);
     }
 
     private static WebDriver createEdgeDriver() {
         EdgeOptions options = new EdgeOptions();
-        configureChromiumOptions(options);
+        configureChromiumOptions(options, "--headless");
+        if (Boolean.getBoolean("headless")) {
+            options.addArguments("--disable-dev-shm-usage");
+        }
         return new EdgeDriver(options);
     }
 
@@ -68,9 +71,9 @@ public final class DriverFactory {
         return new FirefoxDriver(options);
     }
 
-    private static void configureChromiumOptions(ChromiumOptions<?> options) {
+    private static void configureChromiumOptions(ChromiumOptions<?> options, String headlessArgument) {
         if (Boolean.getBoolean("headless")) {
-            options.addArguments("--headless=new", "--window-size=1920,1080");
+            options.addArguments(headlessArgument, "--window-size=1920,1080");
         }
         options.setExperimentalOption("prefs", Map.of(
                 "download.default_directory", DOWNLOAD_DIRECTORY.toString(),
