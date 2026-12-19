@@ -33,6 +33,14 @@ public class BookStoreApiClient {
                 .post("/BookStore/v1/Books"));
     }
 
+    public Response addBookWithoutToken(String userId, String isbn) {
+        return expectJson(jsonRequest()
+                .body(Map.of(
+                        "userId", userId,
+                        "collectionOfIsbns", List.of(Map.of("isbn", isbn))))
+                .post("/BookStore/v1/Books"));
+    }
+
     public Response getUser(String userId, String token) {
         return expectJson(jsonRequest()
                 .auth().oauth2(token)
